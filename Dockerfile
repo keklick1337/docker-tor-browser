@@ -1,5 +1,5 @@
 ARG DEBIAN_RELEASE=trixie-slim
-ARG TOR_VERSION=15.0.24
+ARG TOR_VERSION=16.0.4
 
 FROM debian:${DEBIAN_RELEASE} AS fetch
 ARG TOR_VERSION
@@ -63,7 +63,10 @@ RUN export LD_LIBRARY_PATH="$(find /opt/tor-browser -name '*.so*' -printf '%h\n'
 
 USER tor
 WORKDIR /home/tor
-RUN mkdir -p /home/tor/Downloads
+# start-tor-browser sets HOME to the Browser directory, so downloads would land
+# there and be lost with the container. Point it at the mounted directory.
+RUN mkdir -p /home/tor/Downloads \
+    && ln -s /home/tor/Downloads /opt/tor-browser/Browser/Downloads
 
 ENV NO_AT_BRIDGE=1 \
     GTK_A11Y=none

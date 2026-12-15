@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly TOR_VERSION=15.0.24
+readonly TOR_VERSION=16.0.4
 readonly IMAGE="tor-browser:${TOR_VERSION}"
 readonly here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -103,14 +103,17 @@ downloads=${downloads:-${TOR_DOWNLOADS:-$HOME/TorDownloads}/$name}
 mkdir -p -m 700 "$downloads"
 downloads=$(readlink -f "$downloads")
 
-network="tb-$name"
-docker network inspect "$network" >/dev/null 2>&1 \
-    || docker network create --label app=tor-browser "$network" >/dev/null
-
 docker build "${build_args[@]}" \
     --build-arg TB_UID="$uid" \
     --build-arg TB_GID="$gid" \
     -t "$IMAGE" "$here"
+
+# Networks outlive their --rm containers and would exhaust Docker's address pools.
+# Prune skips networks in use; create ours only after the build, right before run.
+network="tb-$name"
+docker network prune --force --filter label=app=tor-browser >/dev/null
+docker network inspect "$network" >/dev/null 2>&1 \
+    || docker network create --label app=tor-browser "$network" >/dev/null
 
 printf 'instance=%s display=%s network=%s downloads=%s\n' \
     "$name" "$mode" "$network" "$downloads" >&2

@@ -1,11 +1,11 @@
 # docker-tor-browser
 
-Disposable, isolated Tor Browser windows in Docker. Version: **15.0.24**.
+Disposable, isolated Tor Browser windows in Docker. Version: **16.0.4**.
 
 ```
 Dockerfile          build: download, signature and sha256 verification, install
 run.sh              launch one instance
-configs/            Firefox policies (auto-update and telemetry disabled)
+configs/            Firefox policies (auto-update, telemetry and language prompt disabled)
 keys/               Tor Browser Developers signing key
 ```
 
@@ -32,7 +32,7 @@ Everything after `--` is passed to Tor Browser itself.
 ## Isolation
 
 - Containers are started with `--rm`: profile, cookies, history and cache are removed on exit.
-- Each instance gets its own network `tb-<name>`; containers cannot see each other.
+- Each instance gets its own network `tb-<name>`; containers cannot see each other. Unused `tb-*` networks are removed on the next launch.
 - `--cap-drop ALL`, `no-new-privileges`, process and memory limits, `/tmp` on tmpfs.
 - Only the downloads directory is mounted and, for graphics, the display socket and Xauthority. Nothing else from the host is visible.
 - Downloads go to `~/TorDownloads/<name>` with mode `700`. Files are never opened automatically; check them outside the browser before opening.

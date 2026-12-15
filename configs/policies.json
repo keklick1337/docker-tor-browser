@@ -2,6 +2,12 @@
   "policies": {
     "DisableAppUpdate": true,
     "DontCheckDefaultBrowser": true,
-    "DisableTelemetry": true
+    "DisableTelemetry": true,
+    "Preferences": {
+      "intl.language_notification.shown": {
+        "Value": true,
+        "Status": "default"
+      }
+    }
   }
 }
