@@ -1,0 +1,19 @@
+<svg width="256" height="256" viewBox="1 1 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Greyscale rendition of the Tor Browser logo by The Tor Project. -->
+<defs>
+<linearGradient id="a" x1="24" y1="46.5" x2="24" y2="1.5" gradientUnits="userSpaceOnUse">
+<stop offset="0.333" stop-color="#3A3A3E"/>
+<stop offset="1" stop-color="#7C7C82"/>
+</linearGradient>
+<linearGradient id="b" x1="24" y1="22" x2="43.336" y2="22" gradientUnits="userSpaceOnUse">
+<stop stop-color="#000" stop-opacity="0.45"/>
+<stop offset="0.167" stop-color="#000" stop-opacity="0.4"/>
+<stop offset="0.333" stop-color="#000" stop-opacity="0.2"/>
+<stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<circle cx="24" cy="24" r="22.5" fill="url(#a)"/>
+<path d="M24 5.543a18.457 18.457 0 0 1 0 36.914v-2.813a15.645 15.645 0 0 0 0-31.289zM24 12.442a11.558 11.558 0 0 1 0 23.116v-2.813a8.745 8.745 0 0 0 0-17.49zM24 19.21a4.79 4.79 0 0 1 0 9.58z" fill="#F2F2F4"/>
+<path d="M24 1.5a22.5 22.5 0 0 0 0 45z" fill="#C8C8CE" fill-opacity="0.4"/>
+<path d="M24 1.5a22.5 22.5 0 0 1 0 45z" fill="url(#b)"/>
+</svg>

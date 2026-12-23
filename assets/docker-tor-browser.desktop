@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Tor Browser (Docker)
+GenericName=Web Browser
+Comment=Disposable, isolated Tor Browser session in a container
+Comment[ru]=Одноразовая изолированная сессия Tor Browser в контейнере
+Exec=docker-tor-browser
+Icon=docker-tor-browser
+Terminal=false
+Categories=Network;WebBrowser;
+Keywords=tor;onion;privacy;anonymous;docker;disposable;
+StartupNotify=true
+StartupWMClass=docker-tor-browser

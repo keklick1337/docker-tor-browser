@@ -1,0 +1,67 @@
+# Lints, builds the packages, installs them on each distribution and starts the browser.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make lint
+      - run: make package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: dist/
+
+  install:
+    needs: package
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: debian:stable-slim
+            install: apt-get update && apt-get install -y /dist/*.deb
+          - image: ubuntu:latest
+            install: apt-get update && apt-get install -y /dist/*.deb
+          - image: fedora:latest
+            install: dnf install -y /dist/*.rpm
+          - image: opensuse/tumbleweed
+            install: zypper -n --no-gpg-checks install /dist/*.rpm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist
+      - name: Install on ${{ matrix.image }}
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          IMAGE: ${{ matrix.image }}
+          INSTALL: ${{ matrix.install }}
+        run: |
+          docker run --rm -e DEBIAN_FRONTEND -v "$PWD/dist:/dist:ro" "$IMAGE" sh -exc \
+            "$INSTALL; docker --version; command -v dockerd; docker-tor-browser --version" | tee log
+          test "$(tail -n1 log)" = "$(cat VERSION)"
+
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo make install
+      - run: tests/smoke.sh docker-tor-browser

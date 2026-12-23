@@ -1,0 +1,40 @@
+# A v<Tor Browser version> tag publishes the packages as a GitHub release.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches VERSION
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "Tor Browser ${GITHUB_REF_NAME#v}" \
+            --notes "Packages for Tor Browser ${GITHUB_REF_NAME#v}. Install instructions are in the [README](https://github.com/$GITHUB_REPOSITORY#install)."

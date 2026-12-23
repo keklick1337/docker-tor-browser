@@ -1,18 +1,24 @@
 ARG DEBIAN_RELEASE=trixie-slim
-ARG TOR_VERSION=16.0.4
 
 FROM debian:${DEBIAN_RELEASE} AS fetch
-ARG TOR_VERSION
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl gnupg xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
-COPY keys/tbb-signing-key.asc /tmp/tbb-signing-key.asc
+COPY VERSION keys/tbb-signing-key.asc /tmp/
 
 RUN set -eux; \
-    base="https://dist.torproject.org/torbrowser/${TOR_VERSION}"; \
-    tarball="tor-browser-linux-x86_64-${TOR_VERSION}.tar.xz"; \
+    version="$(cat /tmp/VERSION)"; \
+    case "$(dpkg --print-architecture)" in \
+        amd64) arch=x86_64 ;; \
+        arm64) arch=aarch64 ;; \
+        *) echo "unsupported architecture" >&2; exit 1 ;; \
+    esac; \
+    tarball="tor-browser-linux-${arch}-${version}.tar.xz"; \
+    base="https://dist.torproject.org/torbrowser/${version}"; \
+    curl -fsSLI -o /dev/null "${base}/${tarball}" \
+        || base="https://archive.torproject.org/tor-package-archive/torbrowser/${version}"; \
     mkdir /verify; \
     cd /verify; \
     curl -fsSLO "${base}/sha256sums-unsigned-build.txt"; \
@@ -51,8 +57,8 @@ RUN apt-get update \
         libxt6t64 \
     && rm -rf /var/lib/apt/lists/*
 
-RUN groupadd --gid "${TB_GID}" tor \
-    && useradd --create-home --uid "${TB_UID}" --gid tor --shell /bin/sh tor
+RUN { getent group "${TB_GID}" >/dev/null || groupadd --gid "${TB_GID}" tor; } \
+    && useradd --create-home --uid "${TB_UID}" --gid "${TB_GID}" --shell /bin/sh tor
 
 COPY --from=fetch --chown=${TB_UID}:${TB_GID} /opt/tor-browser /opt/tor-browser
 COPY configs/policies.json /opt/tor-browser/Browser/distribution/policies.json

@@ -1,2 +1,4 @@
-.git
-*.md
+*
+!VERSION
+!configs
+!keys

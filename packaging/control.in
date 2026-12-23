@@ -1,0 +1,17 @@
+Package: docker-tor-browser
+Version: @VERSION@
+Architecture: all
+Maintainer: Vladislav Tislenko <gentoo@trustcrypt.com>
+Installed-Size: @SIZE@
+Section: web
+Priority: optional
+Depends: docker-cli | docker-ce-cli | docker.io, docker.io | docker-ce
+Recommends: docker-buildx | docker-buildx-plugin, libnotify-bin
+Homepage: https://github.com/keklick1337/docker-tor-browser
+Description: disposable Tor Browser sessions in Docker
+ Starts Tor Browser in a throwaway container with its own network. The
+ profile, cookies and history are removed when the window is closed, only
+ the downloads directory is kept on the host.
+ .
+ The image is built locally on the first start: Tor Browser is downloaded
+ from torproject.org and its signature is verified.
